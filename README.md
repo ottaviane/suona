@@ -2,7 +2,7 @@
 
 **Italiano** · [English](README.en.md) · [Français](README.fr.md)
 
-Versione **0.3.0** · [Changelog](CHANGELOG.md)
+Versione **0.3.1** · [Changelog](CHANGELOG.md)
 
 Promemoria acustici e vocali per il desktop Ubuntu. Una piccola utility Bash e
 Python che avvia un servizio **systemd utente**, restituisce subito il controllo
@@ -96,8 +96,23 @@ suona --demo --theme=ERROR       # tutte le melodie ERROR, in background
 
 Interfaccia, help, catalogo, errori, popup e pulsanti sono disponibili in italiano,
 inglese e francese. Aggiungere `--lang=it`, `--lang=en` o `--lang=fr` a qualsiasi
-comando (anche `--lang fr`). Senza opzione: `SUONA_LANG`, poi `LC_ALL`,
-`LC_MESSAGES`, `LANG`; per le altre lingue si usa l’italiano.
+comando (anche `--lang FR`, senza distinzione di maiuscole). Senza opzione:
+`SUONA_LANG`, preferenza memorizzata, poi `LC_ALL`, `LC_MESSAGES`, `LANG`.
+La lingua di sistema viene quindi usata per default; se non supportata o non
+impostata si usa l’inglese.
+
+Per salvare una scelta definitiva, persistente anche dopo riavvio:
+
+```bash
+suona --set-language=FR       # francese per i prossimi comandi e nuovi avvii
+suona --set-language=EN       # inglese
+suona --set-language=IT       # italiano
+suona --set-language=auto     # torna alla lingua di sistema, fallback inglese
+```
+
+La preferenza è privata, in `~/.config/suona/preferred-language`.
+`--lang=en` cambia solo il singolo comando, senza modificare la preferenza.
+Il salvataggio non avvia Suona e non modifica un avviso già attivo.
 
 ```bash
 suona --lang=en --help

@@ -33,11 +33,16 @@ Comandi:
   --history[=N] Mostra gli ultimi N messaggi (default 2; massimo 100), più recenti
                 per primi. Anche --history N. Disponibile a servizio spento.
   --version     Mostra la versione installata senza avviare il servizio.
+  --set-language=CODICE Salva la lingua predefinita per i comandi e i nuovi avvii.
+                IT, EN, FR (maiuscole/minuscole); anche --set-language FR.
+                --set-language=auto ripristina la lingua di sistema.
+                Non avvia o modifica la notifica già in corso.
   --help        Mostra questa guida.
 
 Opzioni:
   --lang=CODICE Lingua di interfaccia e voce predefinita: it, en, fr. Anche --lang CODICE.
-                Altrimenti SUONA_LANG, LC_ALL, LC_MESSAGES, LANG; fallback italiano.
+                Altrimenti SUONA_LANG, preferenza salvata, LC_ALL, LC_MESSAGES, LANG;
+                fallback inglese. --lang vale solo per il singolo comando.
                 Il servizio conserva la lingua scelta al nuovo avvio. Il testo
                 personalizzato non viene tradotto. Una --voce esplicita prevale
                 sulla voce della lingua; le frasi tematiche seguono la voce.

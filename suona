@@ -45,12 +45,20 @@ while (( $# )); do
     arg=$1
     shift
     case $arg in
+        --set-language|--set-language=*)
+            [[ -z $command ]] || fail 'specificare un solo comando'
+            command=--set-language
+            if [[ $arg == *=* ]]; then preferred=${arg#*=}; else
+                (( $# )) || fail '--set-language richiede un valore'
+                preferred=$1; shift
+            fi ;;
         --lang|--lang=*)
             (( explicit_language == 0 )) || fail 'lingua duplicata'
             if [[ $arg == *=* ]]; then SUONA_LANG=${arg#*=}; else
                 (( $# )) || fail '--lang richiede un valore'
                 SUONA_LANG=$1; shift
             fi
+            SUONA_LANG=${SUONA_LANG,,}
             case $SUONA_LANG in it|en|fr) ;; *) fail 'lingua non valida: usare it, en o fr' ;; esac
             export SUONA_LANG; explicit_language=1 ;;
         --history|--history=*)
@@ -150,6 +158,10 @@ fi
 (( test_mode == 0 )) || [[ $command == --start || $command == --demo || $command == --test ]] || fail '--test-mode richiede start/test/demo'
 case $voice in PAOLA|SERENA|UGO|MIRO|GIORGIO|DII|RICCARDO|LESSAC|SIWIS) ;; *) fail 'voce non valida: usare PAOLA, SERENA, UGO, MIRO, GIORGIO, DII, RICCARDO, LESSAC o SIWIS' ;; esac
 (( explicit_voice == 0 )) || [[ $command == --start || $command == --test || $command == --demo ]] || fail '--voce richiede start/test/demo'
+if [[ $command == --set-language ]]; then
+    (( explicit_language == 0 )) || fail '--set-language non si combina con --lang'
+    exec /usr/bin/python3 "$I18N" --set-language "$preferred"
+fi
 if [[ $command == --history ]]; then
     history_module="$(dirname -- "${BASH_SOURCE[0]}")/message_history.py"
     [[ -f $history_module ]] || history_module="$HOME/.local/lib/suona/message_history.py"

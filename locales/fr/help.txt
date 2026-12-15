@@ -26,13 +26,18 @@ Commandes :
   --catalog     Lister les mélodies par thème avec indices, identifiants, durées,
                 timbres et voix disponibles, leur langue et leurs profils.
   --version     Afficher la version installée sans démarrer le service.
+  --set-language=CODE Enregistrer la langue des prochaines commandes et des nouveaux démarrages.
+                IT, EN, FR (insensible à la casse) ; aussi --set-language FR.
+                --set-language=auto rétablit la langue du système.
+                Ne démarre ni ne modifie une notification déjà active.
   --help        Afficher cette aide.
 
 Options :
   --lang=CODE   Langue de l’interface et de la voix par défaut : it, en ou fr.
                 Accepte aussi --lang CODE. Sinon, utiliser SUONA_LANG, puis
-                LC_ALL, LC_MESSAGES ou LANG. Une locale non prise en charge
-                utilise l’italien. Le service mémorise la langue à son démarrage.
+                la préférence enregistrée, puis LC_ALL, LC_MESSAGES ou LANG.
+                Une locale non prise en charge utilise l’anglais. --lang
+                s’applique uniquement à la commande en cours. Le service mémorise la langue à son démarrage.
                 Les options et les identifiants des thèmes ne sont pas traduits.
   --theme=THÈME Choisir au hasard parmi les 12 mélodies du thème, sans répétition
                 consécutive. THÈME.n fixe la mélodie n (1..12). Par défaut : INFO.

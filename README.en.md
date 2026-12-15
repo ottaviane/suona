@@ -2,7 +2,7 @@
 
 [Italiano](README.md) · **English** · [Français](README.fr.md)
 
-Version **0.3.0** · [Changelog](CHANGELOG.en.md)
+Version **0.3.1** · [Changelog](CHANGELOG.en.md)
 
 Sound and voice reminders for the Ubuntu desktop. A small Bash/Python utility
 that starts an independent **systemd user service**, immediately returns control
@@ -78,8 +78,21 @@ them, use `--stop`, then a new `--start`.
 ### Languages
 
 Use `--lang=it`, `--lang=en` or `--lang=fr` (also `--lang fr`) with any command.
-Otherwise Suona checks `SUONA_LANG`, then `LC_ALL`, `LC_MESSAGES` and `LANG`.
-Unsupported locales fall back to Italian. Help, CLI messages/errors, catalog,
+Otherwise Suona checks `SUONA_LANG`, the saved preference, then `LC_ALL`,
+`LC_MESSAGES` and `LANG`. The default is therefore the system language; an unset
+or unsupported locale falls back to English.
+
+```bash
+suona --set-language=FR       # save French for future commands/new service starts
+suona --set-language=EN       # save English
+suona --set-language=IT       # save Italian
+suona --set-language=auto     # restore system language, English fallback
+```
+
+Codes are case-insensitive; `--set-language FR` also works. The private choice is
+stored in `~/.config/suona/preferred-language` and survives reboot. `--lang=en`
+overrides one command without changing it. Saving a preference neither starts
+Suona nor changes a reminder already running. Help, CLI messages/errors, catalog,
 popup and buttons are translated. Options, theme IDs and voice names stay the same.
 
 The service retains the language chosen at startup. Default voices: PAOLA for

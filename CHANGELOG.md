@@ -2,6 +2,12 @@
 
 **Italiano** · [English](CHANGELOG.en.md) · [Français](CHANGELOG.fr.md)
 
+## 0.3.1 — 2026-12-15
+
+- Lingua di sistema per default; fallback inglese per locale assente o non supportata.
+- `--set-language=IT|EN|FR` salva la scelta; `--set-language=auto` la rimuove.
+- `--lang` resta un override temporaneo. Help e documentazione trilingue aggiornati.
+
 ## 0.3.0 — 2026-12-15
 
 - Italiano, inglese e francese per help, CLI, errori, popup, pulsanti e catalogo.

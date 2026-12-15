@@ -2,7 +2,7 @@
 
 [Italiano](README.md) · [English](README.en.md) · **Français**
 
-Version **0.3.0** · [Journal des modifications](CHANGELOG.fr.md)
+Version **0.3.1** · [Journal des modifications](CHANGELOG.fr.md)
 
 Rappels sonores et vocaux pour le bureau Ubuntu. Ce petit utilitaire Bash/Python
 lance un **service systemd utilisateur** indépendant, rend immédiatement la main
@@ -79,8 +79,21 @@ changer : `--stop`, puis un nouveau `--start`.
 ### Langues
 
 Ajouter `--lang=it`, `--lang=en` ou `--lang=fr` (aussi `--lang fr`) à toute commande.
-Sinon, Suona examine `SUONA_LANG`, puis `LC_ALL`, `LC_MESSAGES` et `LANG`.
-Une locale non prise en charge utilise l’italien. Aide, messages/erreurs CLI,
+Sinon, Suona examine `SUONA_LANG`, la préférence enregistrée, puis `LC_ALL`,
+`LC_MESSAGES` et `LANG`. La langue du système est donc utilisée par défaut ;
+une locale absente ou non prise en charge utilise l’anglais.
+
+```bash
+suona --set-language=FR       # enregistrer le français pour les prochaines commandes
+suona --set-language=EN       # enregistrer l’anglais
+suona --set-language=IT       # enregistrer l’italien
+suona --set-language=auto     # langue du système, repli sur l’anglais
+```
+
+Les codes sont insensibles à la casse ; `--set-language FR` est aussi accepté.
+Le choix privé est enregistré dans `~/.config/suona/preferred-language` et survit
+au redémarrage. `--lang=en` remplace la langue pour une seule commande sans modifier
+ce choix. L’enregistrement ne démarre pas Suona et ne modifie pas un rappel actif. Aide, messages/erreurs CLI,
 catalogue, fenêtre et boutons sont traduits. Options, thèmes et noms des voix
 restent identiques.
 

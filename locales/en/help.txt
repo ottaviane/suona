@@ -26,12 +26,17 @@ Commands:
   --catalog     List all melodies by theme, including indices, IDs, durations,
                 timbres, and available voices with their language and profiles.
   --version     Print the installed version without starting the service.
+  --set-language=CODE Save the default for future commands and new service starts.
+                IT, EN, FR (case-insensitive); also --set-language FR.
+                --set-language=auto restores the system language.
+                Does not start or change a notification already running.
   --help        Show this help.
 
 Options:
   --lang=CODE   Interface and default speech language: it, en or fr.
-                Also --lang CODE. Without it, use SUONA_LANG, then LC_ALL,
-                LC_MESSAGES or LANG. Unsupported system locales fall back to Italian.
+                Also --lang CODE. Without it, use SUONA_LANG, the saved preference, then LC_ALL,
+                LC_MESSAGES or LANG. Unsupported system locales fall back to English.
+                --lang applies only to the current command.
                 The selected language is retained by a newly started service.
                 Option names and theme identifiers are identical in all languages.
   --theme=THEME Randomly choose among the theme's 12 melodies, without consecutive

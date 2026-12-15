@@ -187,5 +187,10 @@
   "{voice}: {before:.1f} -> {after:.1f} parole/min": "{voice}: {before:.1f} -> {after:.1f} words/min",
   "Paola è il riferimento invariato. Velocità misurata sul file completo, pause incluse; non è una valutazione percettiva.": "Paola is the unchanged reference. Rate is measured over the whole file, including pauses; this is not a perceptual assessment.",
   "{number:2}: {name:18} {count:2} note, {duration:.2f} s · {theme} · {timbre}": "{number:2}: {name:18} {count:2} notes, {duration:.2f} s · {theme} · {timbre}",
-  "Confronto sulla stessa frase nella lingua di ogni voce. Prima: impostazioni modello; regolata: profilo proposto.": "Comparison of the same sentence in each voice’s language. Before: model defaults; adjusted: proposed profile."
+  "Confronto sulla stessa frase nella lingua di ogni voce. Prima: impostazioni modello; regolata: profilo proposto.": "Comparison of the same sentence in each voice’s language. Before: model defaults; adjusted: proposed profile.",
+  "lingua non valida: usare IT, EN, FR o auto": "invalid language: use IT, EN, FR or auto",
+  "--set-language richiede un valore": "--set-language requires a value",
+  "--set-language non si combina con --lang": "--set-language cannot be combined with --lang",
+  "Lingua automatica ripristinata: {code}.": "Automatic language restored: {code}.",
+  "Lingua predefinita salvata: {code}.": "Default language saved: {code}."
 }

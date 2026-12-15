@@ -2,6 +2,12 @@
 
 [Italiano](CHANGELOG.md) · **English** · [Français](CHANGELOG.fr.md)
 
+## 0.3.1 — 2026-12-15
+
+- System language by default; English fallback for unset or unsupported locales.
+- `--set-language=IT|EN|FR` saves the choice; `--set-language=auto` removes it.
+- `--lang` remains a temporary override. Updated help and documentation in all three languages.
+
 ## 0.3.0 — 2026-12-15
 
 - Italian, English and French help, CLI messages/errors, popup, buttons and catalog.
