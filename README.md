@@ -150,3 +150,10 @@ temporaneo in `$XDG_RUNTIME_DIR`. Nessuna integrazione con framework applicativi
 
 Il repository esclude ambienti virtuali, modelli, audio generato, backup,
 configurazioni personali, istruzioni degli agenti e registrazioni dei collaudi.
+
+## Licenza
+
+Il codice e i generatori originali di Suona sono disponibili con [licenza MIT](LICENSE):
+utilizzo, modifica e redistribuzione sono consentiti a tutti, anche per scopi
+commerciali, conservando l'avviso di licenza. Le dipendenze e i modelli vocali
+esterni mantengono le rispettive licenze: vedere [THIRD_PARTY.md](THIRD_PARTY.md).
