@@ -1,5 +1,7 @@
 # Suona
 
+Versione **0.1.0** · [Changelog](CHANGELOG.md)
+
 Promemoria acustici e vocali per il desktop Ubuntu. Una piccola utility Bash e
 Python che avvia un servizio **systemd utente**, restituisce subito il controllo
 al terminale e continua a funzionare quando il terminale o l'agente che l'ha
@@ -59,6 +61,7 @@ suona --snooze=60
 suona --status
 suona --stop
 suona --help
+suona --version
 ```
 
 `--count=N` (anche `--times N`) arresta dopo N riproduzioni complete. L'intervallo

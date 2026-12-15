@@ -24,6 +24,7 @@ for voice in SERENA UGO MIRO GIORGIO DII RICCARDO; do
     install -m 0644 "vocals/$voice/"*.wav "$HOME/.local/share/suona/vocals/$voice/"
 done
 install -m 0644 voice-profiles.json "$HOME/.local/share/suona/voice-profiles.json"
+install -m 0644 VERSION "$HOME/.local/share/suona/VERSION"
 install -m 0644 voice_profiles.py "$HOME/.local/lib/suona/voice_profiles.py"
 install -m 0644 voice_catalog.py "$HOME/.local/lib/suona/voice_catalog.py"
 install -m 0644 speech.py "$HOME/.local/lib/suona/speech.py"
