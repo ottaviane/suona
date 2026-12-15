@@ -1,0 +1,13 @@
+{
+  "voice": "SERENA",
+  "profile": {
+    "length_scale": 0.7683673469387755,
+    "noise_scale": 0.54,
+    "noise_w_scale": 0.4,
+    "sentence_silence": 0.16,
+    "normalize_audio": true,
+    "volume": 0.94
+  },
+  "reference": "SERENA-reference.wav",
+  "approved": true
+}

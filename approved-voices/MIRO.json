@@ -1,0 +1,14 @@
+{
+  "voice": "MIRO",
+  "profile": {
+    "length_scale": 0.573,
+    "noise_scale": 0.6,
+    "noise_w_scale": 0.68,
+    "sentence_silence": 0.16,
+    "normalize_audio": true,
+    "volume": 0.94
+  },
+  "reference": "MIRO-reference.wav",
+  "approved": true,
+  "note": "Pronuncia della erre accettata senza modifiche."
+}

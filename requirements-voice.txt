@@ -1,0 +1,2 @@
+# Optional local speech engine; system Python/GI is used by the desktop worker.
+piper-tts==1.9.1

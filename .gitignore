@@ -1,0 +1,20 @@
+# Local environments, configuration, downloads and generated audio
+.venv*/
+__pycache__/
+*.py[cod]
+*.wav
+*.onnx
+*.onnx.json
+*.download
+.env
+.env.*
+tts.json
+AGENTS.md
+
+# Personal backups and historical listening sessions
+backups/
+voice-calibration/
+README.txt
+TEST-*
+VERIFICA-*
+approved-voices/*-reference.wav

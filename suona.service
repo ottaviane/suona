@@ -1,0 +1,12 @@
+[Unit]
+Description=Suona - promemoria acustico personale
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/suona --_worker
+RuntimeDirectory=suona
+RuntimeDirectoryMode=0700
+UMask=0077
+KillMode=control-group
+TimeoutStopSec=5
+NoNewPrivileges=yes

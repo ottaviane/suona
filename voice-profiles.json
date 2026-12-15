@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "profiles": {
+    "PAOLA": {},
+    "SERENA": {
+      "length_scale": 0.7683673469387755,
+      "noise_scale": 0.54,
+      "noise_w_scale": 0.4,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94
+    },
+    "UGO": {
+      "length_scale": 0.74655,
+      "noise_scale": 0.63,
+      "noise_w_scale": 0.425,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94,
+      "postprocess": {
+        "highpass_hz": 65,
+        "low_mid_hz": 260,
+        "low_mid_gain_db": -2,
+        "low_mid_q": 0.8,
+        "denoise_db": 3,
+        "denoise_floor_db": -45,
+        "track_noise": true,
+        "presence_hz": 2600,
+        "presence_gain_db": 0.8,
+        "presence_q": 0.9
+      }
+    },
+    "MIRO": {
+      "length_scale": 0.573,
+      "noise_scale": 0.6,
+      "noise_w_scale": 0.68,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94
+    },
+    "GIORGIO": {
+      "length_scale": 0.597,
+      "noise_scale": 0.6,
+      "noise_w_scale": 0.68,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94
+    },
+    "DII": {
+      "length_scale": 0.5,
+      "noise_scale": 0.6,
+      "noise_w_scale": 0.68,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94
+    },
+    "RICCARDO": {
+      "length_scale": 0.761,
+      "noise_scale": 0.6,
+      "noise_w_scale": 0.68,
+      "sentence_silence": 0.16,
+      "normalize_audio": true,
+      "volume": 0.94
+    }
+  },
+  "approved_voices": [
+    "UGO",
+    "MIRO",
+    "GIORGIO",
+    "RICCARDO",
+    "SERENA",
+    "DII",
+    "PAOLA"
+  ]
+}

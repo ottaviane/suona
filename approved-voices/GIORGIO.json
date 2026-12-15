@@ -1,0 +1,14 @@
+{
+  "voice": "GIORGIO",
+  "profile": {
+    "length_scale": 0.597,
+    "noise_scale": 0.6,
+    "noise_w_scale": 0.68,
+    "sentence_silence": 0.16,
+    "normalize_audio": true,
+    "volume": 0.94
+  },
+  "reference": "GIORGIO-reference.wav",
+  "approved": true,
+  "note": "Preferito il profilo originale; variante con noise_w_scale ridotto scartata."
+}

@@ -1,0 +1,13 @@
+{
+  "voice": "RICCARDO",
+  "profile": {
+    "length_scale": 0.761,
+    "noise_scale": 0.6,
+    "noise_w_scale": 0.68,
+    "sentence_silence": 0.16,
+    "normalize_audio": true,
+    "volume": 0.94
+  },
+  "reference": "RICCARDO-reference.wav",
+  "approved": true
+}
