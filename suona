@@ -32,10 +32,17 @@ worker() {
 }
 if [[ ${1:-} == --_worker && $# == 1 ]]; then worker; exit; fi
 command='' interval=20 explicit_interval=0 count=0 explicit_count=0 snooze=0 explicit_message=0 message='utility suona in esecuzione' alarm=0 explicit_alarm=0 theme=INFO explicit_theme=0 vocal=0 speak_message=0 test_mode=0 voice=PAOLA explicit_voice=0
+history_count=2
 while (( $# )); do
     arg=$1
     shift
     case $arg in
+        --history|--history=*)
+            [[ -z $command ]] || fail 'specificare un solo comando'
+            command=--history
+            if [[ $arg == *=* ]]; then history_count=${arg#*=};
+            elif (( $# )) && [[ $1 != --* ]]; then history_count=$1; shift; fi
+            number "$history_count" 100 || fail 'numero messaggi: intero da 1 a 100' ;;
         --start|--stop|--status|--test|--help|--version|--demo|--catalog)
             [[ -z $command ]] || fail 'specificare un solo comando'
             command=$arg ;;
@@ -123,6 +130,11 @@ fi
 (( test_mode == 0 )) || [[ $command == --start || $command == --demo || $command == --test ]] || fail '--test-mode richiede start/test/demo'
 case $voice in PAOLA|SERENA|UGO|MIRO|GIORGIO|DII|RICCARDO) ;; *) fail 'voce non valida: usare PAOLA, SERENA, UGO, MIRO, GIORGIO, DII o RICCARDO' ;; esac
 (( explicit_voice == 0 )) || [[ $command == --start || $command == --test || $command == --demo ]] || fail '--voce richiede start/test/demo'
+if [[ $command == --history ]]; then
+    history_module="$(dirname -- "${BASH_SOURCE[0]}")/message_history.py"
+    [[ -f $history_module ]] || history_module="$HOME/.local/lib/suona/message_history.py"
+    exec /usr/bin/python3 "$history_module" "$history_count"
+fi
 if [[ $command == --version ]]; then
     version_file="$(dirname -- "${BASH_SOURCE[0]}")/VERSION"
     [[ -f $version_file ]] || version_file="$HOME/.local/share/suona/VERSION"
@@ -138,7 +150,7 @@ Uso:
   suona --start [--interval=N] [--count=N] [--alarm=N] [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
   suona --demo [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
   suona --test [--alarm=N] [--theme=TEMA] [--vocal] [--speak-message --message=TESTO]
-  suona --stop | --status | --catalog | --snooze=N | --version | --help
+  suona --stop | --status | --catalog | --history[=N] | --snooze=N | --version | --help
 
 Comandi:
   --start       Avvia in background e suona subito. Restituisce immediatamente
@@ -166,6 +178,8 @@ Comandi:
                 Il messaggio completo appare in una finestra a capo/scorribile;
                 GNOME controlla sfondo e troncamento del proprio banner.
   --catalog     Mostra tutte le melodie, raggruppate per tema, con indice e ID.
+  --history[=N] Mostra gli ultimi N messaggi (default 2; massimo 100), più recenti
+                per primi. Anche --history N. Disponibile a servizio spento.
   --version     Mostra la versione installata senza avviare il servizio.
   --help        Mostra questa guida.
 

@@ -1,6 +1,6 @@
 # Suona
 
-Versione **0.1.0** · [Changelog](CHANGELOG.md)
+Versione **0.2.0** · [Changelog](CHANGELOG.md)
 
 Promemoria acustici e vocali per il desktop Ubuntu. Una piccola utility Bash e
 Python che avvia un servizio **systemd utente**, restituisce subito il controllo
@@ -62,6 +62,8 @@ suona --status
 suona --stop
 suona --help
 suona --version
+suona --history                        # ultimi due messaggi
+suona --history=20                     # ultimi venti (massimo 100)
 ```
 
 `--count=N` (anche `--times N`) arresta dopo N riproduzioni complete. L'intervallo
@@ -129,11 +131,32 @@ suona --start --test-mode --theme=INFO --count=1 --message="Prova di Suona"
 Il servizio sopravvive al terminale, **non al logout desktop o al riavvio**.
 Non viene avviato automaticamente al boot.
 
+### Storico dei messaggi
+
+`suona --history` mostra gli ultimi due avvisi, dal più recente, con data, ora,
+tema e testo completo. `suona --history=10` (anche `--history 10`) ne mostra dieci;
+si può richiedere qualsiasi numero da 1 a 100, anche con servizio spento.
+
+Nel popup la sezione **Ultimi messaggi** mostra inizialmente due avvisi; il
+selettore consente di passare a 10, 20, 30… fino a 100. Il testo è selezionabile,
+va a capo e dispone di scorrimento. Si può richiudere la sezione.
+
+Sono conservati al massimo 100 avvisi, uno per avvio effettivo del servizio:
+le ripetizioni sonore, lo snooze e gli start su un servizio già attivo non
+duplicano il messaggio. Le prove sono etichettate TEST CODEX. Il singolo `--test`
+in primo piano non viene registrato.
+
+Lo storico è locale, nella directory privata `~/.local/state/suona` (oppure
+`$XDG_STATE_HOME/suona`), e sopravvive a stop, logout e riavvio. Non viene
+pubblicato su GitHub. La raccolta inizia con questo aggiornamento: gli avvisi
+precedenti non vengono ricostruiti.
+
 ## Sviluppo e verifiche
 
 ```bash
 bash -n suona install.sh setup.sh
 python3 -B test_voice_profiles.py  # silenzioso, senza desktop o modelli
+python3 -B test_history.py         # silenzioso, usa solo uno storico temporaneo
 python3 -B test_distribution.py   # silenzioso, checkout e catalogo sorgente
 ```
 

@@ -310,6 +310,11 @@ class Worker:
             # Play first, without waiting for desktop discovery or notification creation.
             if not self.tick():
                 return self.result
+            try:
+                from message_history import append_message
+                append_message(self.message, self.current_alarm.theme, self.test_mode)
+            except Exception as error:
+                self.log(f'suona: storico non disponibile: {error}')
             self.connect_notifications()
             try:
                 from notification_view import NotificationView

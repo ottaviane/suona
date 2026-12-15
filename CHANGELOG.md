@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-15
+
+- Storico locale persistente degli ultimi 100 avvisi, senza duplicati dovuti
+  alle ripetizioni sonore o agli start su un servizio già attivo.
+- `suona --history` mostra gli ultimi due messaggi; `--history=N` e `--history N`
+  consentono di richiederne da 1 a 100, anche con servizio spento.
+- Sezione nel popup con testo completo, scorrimento e selezione 2, 10, 20…100.
+- Scritture atomiche, lock tra processi e archivio privato; i collaudi sono
+  riconoscibili tramite etichetta TEST CODEX.
+
 ## 0.1.0 — 2026-12-15
 
 Prima release pubblica di Suona.

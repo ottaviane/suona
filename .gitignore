@@ -9,6 +9,8 @@ __pycache__/
 .env
 .env.*
 tts.json
+history.json
+history.lock
 AGENTS.md
 
 # Personal backups and historical listening sessions

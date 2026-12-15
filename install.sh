@@ -19,6 +19,7 @@ install -m 0644 positive-melody.wav "$HOME/.local/share/suona/positive-melody.wa
 install -m 0644 alarms/*.wav alarms/manifest.json "$HOME/.local/share/suona/alarms/"
 install -m 0644 test-icon.svg "$HOME/.local/share/suona/test-icon.svg"
 install -m 0644 notification_view.py "$HOME/.local/lib/suona/notification_view.py"
+install -m 0644 message_history.py "$HOME/.local/lib/suona/message_history.py"
 for voice in SERENA UGO MIRO GIORGIO DII RICCARDO; do
     install -d "$HOME/.local/share/suona/vocals/$voice"
     install -m 0644 "vocals/$voice/"*.wav "$HOME/.local/share/suona/vocals/$voice/"
