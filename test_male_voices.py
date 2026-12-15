@@ -1,4 +1,6 @@
 """Comparable, red-marked samples of the two new male models."""
+import os
+os.environ['SUONA_LANG']='it'
 import hashlib,json,subprocess,time,wave
 from pathlib import Path
 from voice_catalog import VOICES,vocal_path

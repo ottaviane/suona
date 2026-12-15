@@ -1,3 +1,5 @@
+import os
+os.environ['SUONA_LANG']='it'
 import json,subprocess,time
 from pathlib import Path
 import gi

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Integration tests against the installed desktop service (brief audible signals)."""
+import os
+os.environ['SUONA_LANG']='it'
 import concurrent.futures
 import json
 from pathlib import Path

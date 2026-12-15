@@ -1,4 +1,6 @@
 """Voice selection through the existing service, with red TEST CODEX windows."""
+import os
+os.environ['SUONA_LANG']='it'
 import hashlib,json,subprocess,time,wave
 from pathlib import Path
 from voice_catalog import VOICES,vocal_path

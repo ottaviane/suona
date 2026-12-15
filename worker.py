@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+from i18n import tr, language
 import shutil
 import signal
 import subprocess
@@ -43,7 +44,7 @@ class Worker:
         self.mode = (self.config / 'mode').read_text().strip() if (self.config / 'mode').exists() else 'normal'
         if (self.alarm_requested not in range(85) or self.mode not in ('normal', 'demo')
                 or self.selection not in ('alarm', 'theme') or self.theme_requested.split('.')[0] not in THEMES):
-            raise ValueError('configurazione suonerie non valida')
+            raise ValueError(tr('configurazione suonerie non valida'))
         self.selection_number = self.alarm_requested if self.selection == 'alarm' else None
         self.candidates = selection_ids(self.library, self.selection_number, self.theme_requested)
         self.demo_order = demo_ids(self.library, self.theme_requested if self.theme_explicit else None)
@@ -65,7 +66,7 @@ class Worker:
             self.speech_path = prepare_message(self.message, self.state/'spoken-message.wav', self.voice)
         self.players = [path for name in ('paplay', 'pw-play') if (path := shutil.which(name))]
         if not self.players:
-            raise RuntimeError('nessun lettore audio disponibile (paplay/pw-play)')
+            raise RuntimeError(tr('nessun lettore audio disponibile (paplay/pw-play)'))
         self.test_mode = (self.config/'test-mode').exists() and (self.config/'test-mode').read_text().strip() == '1'
         self.view = None
         self.loop = GLib.MainLoop()
@@ -101,14 +102,14 @@ class Worker:
             caps = self.call('GetCapabilities', None).unpack()[0]
             self.actions = 'actions' in caps
             if not self.actions:
-                self.log('Limite desktop: il server notifiche non supporta i pulsanti.')
+                self.log(tr('Limite desktop: il server notifiche non supporta i pulsanti.'))
             for name in ('ActionInvoked', 'NotificationClosed'):
                 self.connection.signal_subscribe(
                     DEST, DEST, name, OBJECT, None, Gio.DBusSignalFlags.NONE,
                     self.on_notification_signal)
         except GLib.Error as error:
             self.connection = None
-            self.log(f'Limite desktop: notifica non disponibile: {error.message}')
+            self.log(tr('Limite desktop: notifica non disponibile: {_0}', _0=error.message))
 
     def on_notification_signal(self, connection, sender, path, interface, name, parameters):
         values = parameters.unpack()
@@ -173,34 +174,33 @@ class Worker:
         if self.count:
             eta = max(0, math.ceil(self.estimate_end(now) - now))
         if self.paused:
-            detail = f'Pausa: {max(0, math.ceil(self.until - now))} s'
+            detail = tr('Pausa: {_0} s', _0=max(0, math.ceil(self.until - now)))
         elif self.audio:
-            detail = 'Melodia e messaggio vocale' if self.vocal else 'Melodia in riproduzione'
+            detail = tr('Melodia e messaggio vocale') if self.vocal else tr('Melodia in riproduzione')
         else:
-            detail = f'Prossimo segnale tra: {max(0, math.ceil(self.next - now))} s'
+            detail = tr('Prossimo segnale tra: {_0} s', _0=max(0, math.ceil(self.next - now)))
         if self.count:
-            body = (f'Chiusura totale tra: {eta} s (stima)\n'
-                    f'Riproduzioni rimanenti: {remaining} di {self.count}\n{detail}')
+            body = (tr('Chiusura totale tra: {_0} s (stima)\nRiproduzioni rimanenti: {_1} di {_2}\n{_3}', _0=eta, _1=remaining, _2=self.count, _3=detail))
         else:
-            body = f'Chiusura automatica: non prevista\nRiproduzioni rimanenti: illimitate\n{detail}'
-        label = (f'Suoneria {self.current_alarm.id}/84 · {self.current_alarm.name}'
-                 if self.current_alarm else 'Suoneria: in attesa di riproduzione')
+            body = tr('Chiusura automatica: non prevista\nRiproduzioni rimanenti: illimitate\n{_0}', _0=detail)
+        label = (tr('Suoneria {_0}/84 · {_1}', _0=self.current_alarm.id, _1=self.current_alarm.name)
+                 if self.current_alarm else tr('Suoneria: in attesa di riproduzione'))
         effective_theme = self.current_alarm.theme if self.current_alarm else self.theme_requested
         theme_index = (selection_ids(self.library, theme=effective_theme).index(self.current_alarm.id) + 1) if self.current_alarm else None
-        label = f'Tema {effective_theme} · {label}'
+        label = tr('Tema {_0} · {_1}', _0=effective_theme, _1=label)
         if theme_index:
             label += f' [{effective_theme}.{theme_index}]'
         if self.mode == 'demo':
             label = f'Demo · {label}'
         elif self.selection == 'alarm' and self.alarm_requested == 0:
-            label = f'{label} (casuale)'
+            label = f'{label} '+tr('(casuale)')
         elif self.selection == 'theme':
-            label = f'{label} (dal tema)'
-        if self.vocal:label += f' · Voce {self.voice}'
+            label = f'{label} '+tr('(dal tema)')
+        if self.vocal:label += tr(' · Voce {_0}', _0=self.voice)
         body = f'{label}\n{body}'
         # Atomic snapshot also makes the UI's live values inspectable without D-Bus calls.
         status = {
-            'message': self.message, 'body': body, 'count': self.count,
+            'message': self.message, 'body': body, 'count': self.count, 'language': language(),
             'completed': self.completed, 'remaining': remaining, 'seconds_remaining': eta,
             'paused': self.paused,
             'alarm': self.current_alarm.id if self.current_alarm else None,
@@ -218,7 +218,7 @@ class Worker:
         if self.view:self.view.update(body)
         if not self.connection or self.dismissed or body == self.body:
             return
-        actions = ['details', 'Mostra messaggio completo', 'stop', 'Ferma notifica acustica', 'snooze', 'Pausa 60 secondi'] if self.actions else []
+        actions = ['details', tr('Mostra messaggio completo'), 'stop', tr('Ferma notifica acustica'), 'snooze', tr('Pausa 60 secondi')] if self.actions else []
         hints = {
             'suppress-sound': GLib.Variant('b', True),
             'resident': GLib.Variant('b', True),
@@ -226,14 +226,14 @@ class Worker:
         }
         try:
             result = self.call('Notify', GLib.Variant('(susssasa{sv}i)', (
-                'suona', self.notification_id, str(Path.home()/'.local/share/suona/test-icon.svg') if self.test_mode else 'audio-volume-high', 'TEST CODEX · suona' if self.test_mode else 'suona · Messaggio',
+                'suona', self.notification_id, str(Path.home()/'.local/share/suona/test-icon.svg') if self.test_mode else 'audio-volume-high', 'TEST CODEX · suona' if self.test_mode else tr('suona · Messaggio'),
                 self.message + '\n\n' + body, actions, hints, 0)))
             self.notification_id = result.unpack()[0]
             (self.state / 'notification').write_text(f'{self.notification_id}\n')
             self.body = body
         except GLib.Error as error:
             if not self.notification_failed:
-                self.log(f'Limite desktop: aggiornamento notifica fallito: {error.message}')
+                self.log(tr('Limite desktop: aggiornamento notifica fallito: {_0}', _0=error.message))
             self.notification_failed = True
 
     def tick(self):
@@ -245,12 +245,12 @@ class Worker:
                 if result:
                     self.player_index += 1
                     if self.player_index >= len(self.players):
-                        raise RuntimeError('riproduzione audio fallita (controllare uscita audio desktop)')
+                        raise RuntimeError(tr('riproduzione audio fallita (controllare uscita audio desktop)'))
                     self.start_player()
                 else:
                     self.completed += 1
                     if self.count and self.completed >= self.count:
-                        self.log(f'Arresto automatico dopo {self.completed} segnali.')
+                        self.log(tr('Arresto automatico dopo {_0} segnali.', _0=self.completed))
                         self.loop.quit()
                         return GLib.SOURCE_REMOVE
                     if self.mode == 'demo':
@@ -268,9 +268,9 @@ class Worker:
                     self.start_player()
                     self.emitted += 1
                     self.next = now + self.interval if self.mode == 'normal' else now + self.duration + self.demo_gap
-                    self.log(f'Segnale: uptime_cs={int(now * 100)}')
-                    self.log(f'Suoneria: {self.current_alarm.id}/84 · {self.current_alarm.name}')
-                    self.log(f'Tema: {self.current_alarm.theme} · {self.current_alarm.timbre}')
+                    self.log(tr('Segnale: uptime_cs={time}',time=int(now*100)))
+                    self.log(tr('Suoneria: {_0}/84 · {_1}', _0=self.current_alarm.id, _1=self.current_alarm.name))
+                    self.log(tr('Tema: {_0} · {_1}', _0=self.current_alarm.theme, _1=self.current_alarm.timbre))
             self.control_children = [child for child in self.control_children if child.poll() is None]
             self.display_status(now)
             return GLib.SOURCE_CONTINUE
@@ -291,9 +291,9 @@ class Worker:
             try:
                 # GNOME requires the SAME connection used for Notify, including at auto-stop.
                 self.call('CloseNotification', GLib.Variant('(u)', (self.notification_id,)))
-                self.log(f'Notifica chiusa: ID={self.notification_id}')
+                self.log(tr('Notifica chiusa: ID={id}',id=self.notification_id))
             except GLib.Error as error:
-                self.log(f'suona: chiusura notifica fallita: {error.message}')
+                self.log(tr('suona: chiusura notifica fallita: {_0}', _0=error.message))
         if self.audio and self.audio.poll() is None:
             self.audio.terminate()
             try:
@@ -305,7 +305,7 @@ class Worker:
     def run(self):
         for signum in (signal.SIGTERM, signal.SIGINT):
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signum, self.stop)
-        self.log(f'Avviato: intervallo {self.interval} s; limite {self.count or "illimitato"}')
+        self.log(tr('Avviato: intervallo {_0} s; limite {_1}', _0=self.interval, _1=self.count or tr('illimitato')))
         try:
             # Play first, without waiting for desktop discovery or notification creation.
             if not self.tick():
@@ -314,7 +314,7 @@ class Worker:
                 from message_history import append_message
                 append_message(self.message, self.current_alarm.theme, self.test_mode)
             except Exception as error:
-                self.log(f'suona: storico non disponibile: {error}')
+                self.log(tr('suona: storico non disponibile: {_0}', _0=error))
             self.connect_notifications()
             try:
                 from notification_view import NotificationView
@@ -322,7 +322,7 @@ class Worker:
                 self.view = NotificationView(self.message, self.test_mode,
                     lambda option:self.control_children.append(subprocess.Popen([self.executable,option])), auto_show=auto_show)
             except Exception as error:
-                self.log(f'Limite desktop: finestra messaggio completo non disponibile: {error}')
+                self.log(tr('Limite desktop: finestra messaggio completo non disponibile: {_0}', _0=error))
             if not self.tick():
                 return self.result
             GLib.timeout_add(100, self.tick)

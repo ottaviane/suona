@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render twenty themed melodies and chords using only Python's standard library."""
 from array import array
+from i18n import tr, melody_name
 import hashlib
 import json
 import math
@@ -152,7 +153,7 @@ def generate(destination):
                         'duration': target, 'bpm': round(bpm / stretch, 2),
                         'notes': events, 'theme': theme, 'timbre': profile['timbre'],
                         'accompaniment': chords, 'synthesis': profile, 'sha256': hashlib.sha256(output.read_bytes()).hexdigest()})
-        print(f'{number:2}: {name:18} {len(events):2} note, {target:.2f} s · {theme} · {profile['timbre']}')
+        print(tr('{number:2}: {name:18} {count:2} note, {duration:.2f} s · {theme} · {timbre}', number=number,name=melody_name(name),count=len(events),duration=target,theme=theme,timbre=tr(profile['timbre'])))
     assert len({(tuple(event['midi'] for event in item['notes']), tuple(event['duration'] for event in item['notes'])) for item in catalog}) == len(SCORES)
     assert len({item['sha256'] for item in catalog}) == len(SCORES)
     (destination / 'manifest.json').write_text(json.dumps(

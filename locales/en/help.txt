@@ -1,0 +1,97 @@
+Usage (add --lang=it|en|fr to any command):
+  suona --start [--interval=N] [--count=N] [--alarm=N] [--theme=THEME]
+        [--message=TEXT] [--vocal] [--voce=NAME] [--speak-message] [--test-mode]
+  suona --demo [--theme=THEME] [--message=TEXT] [--vocal] [--voce=NAME] [--speak-message]
+  suona --test [--alarm=N] [--theme=THEME] [--vocal] [--voce=NAME]
+        [--speak-message --message=TEXT]
+  suona --stop | --status | --catalog | --history[=N] | --snooze=N | --version | --help
+
+Commands:
+  --start       Start independently in the background and play immediately.
+                Return control immediately. Default interval: 20 seconds.
+  --stop        Stop only suona (including a demo) and close its notification.
+  --status      Display service state, PID, interval and snooze time remaining.
+  --test        Play one melody in the foreground and report audio errors.
+  --demo        Play all 84 melodies in sequence, in the background, then stop
+                and close the notification after the last complete melody.
+                Gap: 0.6 seconds; total duration: about 6 minutes.
+                --theme limits the sequence to that theme, or to THEME.n.
+                Accepts --message, but not --count/--times, --alarm or --interval.
+  --snooze=N    Pause upcoming playbacks for N seconds (1..604800), then resume.
+                Preserve the demo sequence and completed playback count.
+                A sequence already playing may finish during snooze.
+  --history[=N] Display the latest N messages, newest first (default 2; 1..100).
+                Also --history N. Works when the service is stopped.
+                The popup offers 2, 10, 20…100 messages with full text and scrolling.
+  --catalog     List all melodies by theme, including indices, IDs, durations,
+                timbres, and available voices with their language and profiles.
+  --version     Print the installed version without starting the service.
+  --help        Show this help.
+
+Options:
+  --lang=CODE   Interface and default speech language: it, en or fr.
+                Also --lang CODE. Without it, use SUONA_LANG, then LC_ALL,
+                LC_MESSAGES or LANG. Unsupported system locales fall back to Italian.
+                The selected language is retained by a newly started service.
+                Option names and theme identifiers are identical in all languages.
+  --theme=THEME Randomly choose among the theme's 12 melodies, without consecutive
+                repeats. THEME.n fixes melody n (1..12). Default: INFO.
+                Also --theme THEME. Case-insensitive. With start/test/demo.
+                SUCCESS   bright bells, resolved major cadence
+                ERROR     low wooden tones, descending phrases and minor chords
+                WARNING   pulsing reed, alternation and suspended harmony
+                ALARM     bright synth, fast pulses and tension
+                INFO      soft marimba, major seventh chords
+                QUESTION  rising flute, open ending
+                WAIT      soft pizzicato and steady ostinato
+                Library: 84 compositions with 4..10 melody notes, accompaniment
+                chords and distinct timbres. All notes belong to C major,
+                including minor and diminished chords using that pitch collection.
+  --alarm=N     1..84 repeats that global melody ID, with its own theme/timbre.
+                0 selects randomly from the entire library without consecutive repeats.
+                Also --alarm N. With start/test. Overrides --theme, even with 0.
+  --count=N     Stop after N complete playbacks (1..999999), only with --start.
+                Without a count, repeat until --stop.
+                Equivalent forms: --count N, --times=N, --times N.
+  --interval=N  Seconds between playback starts (1..86400), only with --start.
+                Playbacks never overlap, even when longer than the interval.
+  --message=TEXT Notification message. Also --message TEXT.
+                Default: suona utility is running. With start/demo, or with
+                test when --speak-message is enabled. Custom text is not translated.
+  --vocal       Speak a theme-specific phrase after each melody.
+                Available with start/test/demo; completed counts include the speech.
+  --speak-message Speak --message after the melody; requires a nonblank --message.
+                With --vocal, speak the theme phrase first, then the custom text.
+                Synthesis runs locally once per start, then reuses the result.
+  --voce=NAME   Select the speech voice; also --voce NAME, case-insensitive.
+                Defaults by language: PAOLA (it), LESSAC (en), SIWIS (fr).
+                An explicit voice overrides the language default. Theme phrases
+                follow the voice's language; custom text is read exactly as supplied.
+                Selecting a voice alone does not enable speech.
+  --test-mode   Mark tests with a red window, TEST CODEX label and red test icon.
+                GNOME controls its own banner background and truncation.
+
+Desktop and repeated commands:
+  Notifications show the actual theme, melody number/name, remaining playbacks
+  and estimated seconds until closing, including snooze and speech.
+  Unlimited reminders have no automatic closing time. Estimates account for
+  the selected theme, or the whole library with --alarm=0.
+  Stop sound notification, Snooze for 60 seconds and Show full message actions
+  depend on desktop support and notification settings. Do Not Disturb is respected.
+  Starting an active service keeps its existing settings and snooze.
+  To change settings: --stop, then --start. Stop only affects suona.
+  History keeps up to 100 messages locally, one per actual service start;
+  repetitions, snooze and duplicate starts do not create duplicate entries.
+
+Examples:
+  suona --lang=en --start --count=3 --theme=SUCCESS --message="Task completed"
+  suona --lang=fr --start --count=1 --theme=ERROR --vocal
+  suona --lang=en --start --count=1 --theme=QUESTION --speak-message --message="Please confirm."
+  suona --lang=en --history=20
+  suona --lang=en --test --theme=WARNING
+  suona --lang=en --demo --theme=ERROR
+
+Requires user systemd and an Ubuntu desktop audio session (PulseAudio/PipeWire).
+No sudo at runtime. Logs: journalctl --user -u suona.service
+Continues after the caller exits, but not after desktop logout or reboot.
+No automatic boot startup. Setup downloads models; runtime speech is offline.

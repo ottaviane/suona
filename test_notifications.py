@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Real GNOME notification checks, including actual mouse clicks via AT-SPI."""
+import os
+os.environ['SUONA_LANG']='it'
 import json
 from pathlib import Path
 import subprocess

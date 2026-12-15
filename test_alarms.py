@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Validate the actual WAV library, then run fixed/random alarms and a full demo."""
+import os
+os.environ['SUONA_LANG']='it'
 from array import array
 import hashlib
 import json

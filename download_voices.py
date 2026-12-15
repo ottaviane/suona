@@ -1,11 +1,14 @@
 """Download external ONNX/config files without replacing existing models."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+from i18n import tr
 from pathlib import Path
 import urllib.request
 
 ROOT=Path(__file__).with_name('voice-models')
 DOWNLOADS={
+ 'LESSAC':('rhasspy/piper-voices','en/en_US/lessac/medium/en_US-lessac-medium.onnx','en_US-lessac-medium.onnx'),
+ 'SIWIS':('rhasspy/piper-voices','fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx','fr_FR-siwis-medium.onnx'),
  'PAOLA':('rhasspy/piper-voices','it/it_IT/paola/medium/it_IT-paola-medium.onnx','it_IT-paola-medium.onnx'),
  'SERENA':('rhasspy/piper-voices','it/it_IT/serena/high/it_IT-serena-high.onnx','it_IT-serena-high.onnx'),
  'UGO':('Einrich99/PiperTTS-UGO-Italian','medium/it_IT-ugo-medium.onnx','it_IT-ugo-medium.onnx'),
@@ -34,7 +37,7 @@ def download(item):
   finally:
    temporary.unlink(missing_ok=True)
  (ROOT/f'{name}-source.json').write_text(json.dumps({'repository':repo,'revision':revision,'path':remote},indent=2))
- print(name,'scaricata',flush=True)
+ print(name,tr('scaricata'),flush=True)
 
 if __name__=='__main__':
  ROOT.mkdir(exist_ok=True)

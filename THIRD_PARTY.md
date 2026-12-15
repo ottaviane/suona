@@ -1,5 +1,7 @@
 # Dipendenze e voci esterne
 
+**Italiano** · [English](THIRD_PARTY.en.md) · [Français](THIRD_PARTY.fr.md)
+
 Il repository contiene il codice di Suona e i generatori delle melodie. Non
 contiene Piper, modelli vocali ONNX o WAV generati dalle voci.
 
@@ -8,7 +10,7 @@ contiene Piper, modelli vocali ONNX o WAV generati dalle voci.
 - PyGObject/GTK/Gio, FFmpeg, systemd, util-linux e il backend audio sono
   dipendenze di sistema, distribuite dai rispettivi progetti.
 
-## Modelli italiani
+## Modelli vocali
 
 Le licenze dei modelli, dei dataset e gli eventuali obblighi di attribuzione
 restano quelli indicati nei repository e nelle relative model card. La licenza
@@ -18,6 +20,8 @@ e audio prodotto; non si presume una licenza uniforme per tutte le voci.
 
 | Voce | Repository esterno |
 | --- | --- |
+| Lessac (inglese) | [rhasspy/piper-voices — lessac](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) |
+| Siwis (francese) | [rhasspy/piper-voices — siwis](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium) |
 | Paola | [rhasspy/piper-voices — paola](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium) |
 | Serena | [rhasspy/piper-voices — serena](https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/serena/high) |
 | Ugo | [Einrich99/PiperTTS-UGO-Italian](https://huggingface.co/Einrich99/PiperTTS-UGO-Italian) |

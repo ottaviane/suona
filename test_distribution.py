@@ -1,4 +1,6 @@
 """Silent checks that do not require the desktop, Piper or downloaded models."""
+import os
+os.environ['SUONA_LANG']='it'
 import ast
 import contextlib
 import io
@@ -38,4 +40,4 @@ with tempfile.TemporaryDirectory(prefix='suona-distribution-') as temporary:
         for index, number in enumerate(ids, 1):
             assert choose_alarm(library, theme=f'{theme}.{index}').id == number
 
-print('PASS: sintassi, sette download, 84 melodie rigenerate e indici dei temi')
+print('PASS: sintassi, download di tutte le voci, 84 melodie rigenerate e indici dei temi')

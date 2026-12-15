@@ -1,4 +1,6 @@
 """Pure profile/report checks; no notifications or audio launched."""
+import os
+os.environ['SUONA_LANG']='it'
 import json,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -9,8 +11,11 @@ configuration=json.loads(Path('voice-profiles.json').read_text())
 profiles=configuration['profiles']
 assert set(profiles)==set(VOICES)
 assert profiles['PAOLA']=={}
-assert set(configuration.get('approved_voices',[]))==set(VOICES)
+assert set(configuration.get('approved_voices',[]))<=set(VOICES)
 for name in VOICES:
+ if name not in configuration['approved_voices']:
+  assert profiles[name]=={}
+  continue
  approved=json.loads(Path(f'approved-voices/{name}.json').read_text())
  assert approved['approved'] and approved['profile']==profiles[name]
  assert get_profile(name)==profiles[name]

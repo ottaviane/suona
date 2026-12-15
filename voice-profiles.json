@@ -61,7 +61,9 @@
       "sentence_silence": 0.16,
       "normalize_audio": true,
       "volume": 0.94
-    }
+    },
+    "LESSAC": {},
+    "SIWIS": {}
   },
   "approved_voices": [
     "UGO",

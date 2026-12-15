@@ -1,0 +1,100 @@
+Uso (aggiungere --lang=it|en|fr a qualsiasi comando):
+  suona --start [--interval=N] [--count=N] [--alarm=N] [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
+  suona --demo [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
+  suona --test [--alarm=N] [--theme=TEMA] [--vocal] [--speak-message --message=TESTO]
+  suona --stop | --status | --catalog | --history[=N] | --snooze=N | --version | --help
+
+Comandi:
+  --start       Avvia in background e suona subito. Restituisce immediatamente
+                il controllo. Intervallo predefinito: 20 secondi.
+  --stop        Arresta solo suona (anche la demo) e chiude la sua notifica.
+  --status      Mostra stato, PID, intervallo e secondi di snooze residui.
+  --test        Riproduce una sola melodia; segnala eventuali errori audio.
+  --demo        Esegue le 84 suonerie in ordine, in background, poi si arresta
+                e chiude la notifica dopo l'ultima melodia completa.
+                Pausa tra melodie: 0,6 s; durata totale: circa 6 minuti.
+                Con --theme mostra solo quel tema. Accetta --message, ma non
+                --count/--times, --alarm o --interval.
+  --snooze=N    Sospende per N secondi (1..604800); poi riprende automaticamente.
+                Conserva la sequenza demo e il conteggio già completato.
+  --speak-message Pronuncia --message dopo la melodia, con la voce neurale selezionata.
+                Richiede --message; con --vocal aggiunge anche la frase del tema.
+                Sintesi locale una volta per avvio; count/ETA includono il parlato.
+  --voce=NOME   Seleziona la voce per --vocal e --speak-message.
+                Default per lingua: PAOLA (it), LESSAC (en), SIWIS (fr); anche --voce NOME, senza distinzione di caso.
+                Da sola non attiva il parlato. Elenco e tarature in fondo e
+                in --catalog. Profili per voce condivisi da frasi e messaggi.
+  --vocal       Dopo ogni melodia pronuncia una frase nella lingua della voce del tema effettivo.
+                Il conteggio attende anche la voce; disponibile con start/test/demo.
+  --test-mode   Identifica i collaudi: finestra rossa e banner con icona TEST rossa.
+                Il messaggio completo appare in una finestra a capo/scorribile;
+                GNOME controlla sfondo e troncamento del proprio banner.
+  --catalog     Mostra tutte le melodie, raggruppate per tema, con indice e ID.
+  --history[=N] Mostra gli ultimi N messaggi (default 2; massimo 100), più recenti
+                per primi. Anche --history N. Disponibile a servizio spento.
+  --version     Mostra la versione installata senza avviare il servizio.
+  --help        Mostra questa guida.
+
+Opzioni:
+  --lang=CODICE Lingua di interfaccia e voce predefinita: it, en, fr. Anche --lang CODICE.
+                Altrimenti SUONA_LANG, LC_ALL, LC_MESSAGES, LANG; fallback italiano.
+                Il servizio conserva la lingua scelta al nuovo avvio. Il testo
+                personalizzato non viene tradotto. Una --voce esplicita prevale
+                sulla voce della lingua; le frasi tematiche seguono la voce.
+  --alarm=N     1..84: ripete la suoneria numero N, con il suo tema e timbro.
+                0: nuova scelta casuale a ogni segnale, evitando due suonerie
+                consecutive uguali. Anche --alarm N. Con --start e --test.
+                Se presente prevale sempre su --theme, anche con --alarm=0.
+  --theme=TEMA  Senza --alarm sceglie, a ogni segnale, un motivo del tema,
+                senza ripetizioni consecutive. Predefinito: INFO.
+                TEMA sceglie casualmente fra 12 melodie; TEMA.n sceglie la n.
+                Esempio: --theme=ERROR.3 (n da 1 a 12).
+                Anche --theme TEMA; nomi senza distinzione maiuscole/minuscole.
+                Con --start, --test e --demo. Temi disponibili:
+                SUCCESS   campane luminose, cadenza maggiore risolta
+                ERROR     legno grave, motivi discendenti e accordi minori
+                WARNING   ancia pulsata, alternanza e armonia sospesa
+                ALARM     synth brillante, pulsazioni rapide e tensione
+                INFO      marimba morbida, accordi maggiori di settima
+                QUESTION  flauto ascendente, finale aperto
+                WAIT      pizzicato soffice e ostinato regolare
+                Libreria: 84 composizioni con 4..10 note melodiche, accordi
+                di accompagnamento e timbri distinti. Tutte le note appartengono
+                alla scala di Do maggiore (anche accordi minori e diminuiti).
+  --count=N     Arresto dopo N melodie complete (1..999999), solo con --start.
+                Senza limite esplicito, ripete fino a --stop.
+                Sono equivalenti --count N, --times=N e --times N.
+  --interval=N  Intervallo tra gli inizi delle melodie (1..86400 secondi),
+                solo con --start. Le melodie non si sovrappongono.
+  --message=TESTO Titolo della notifica; accetta anche --message TESTO.
+                Predefinito: utility suona in esecuzione
+                Utilizzabile con --start e --demo.
+
+Popup e comandi ripetuti:
+  La notifica mostra il tema effettivo, numero/nome della suoneria, riproduzioni e
+  secondi stimati alla chiusura, aggiornati anche durante snooze e demo.
+  La melodia in corso resta nel conteggio finché non termina completamente.
+  La stima usa le durate del tema; con --alarm=0 considera tutte le suonerie.
+  La scelta manuale mostra sempre il tema della suoneria effettivamente ascoltata.
+  Ferma notifica acustica e Pausa 60 secondi sono disponibili sui desktop
+  che supportano le azioni; visibilità soggetta alle impostazioni desktop.
+  Start e demo su un servizio già attivo conservano tutte le impostazioni,
+  senza riavviarlo né azzerare il conteggio. Per cambiare: --stop, poi avvio.
+
+Esempi (fermare prima un eventuale servizio attivo con suona --stop):
+  suona --start --count=2 --theme=SUCCESS --message="Attività completata"
+  suona --start --count=2 --theme=ERROR
+  suona --start --count=2 --alarm=7 --theme=ERROR  # prevale la suoneria 7
+  suona --start --count=2 --alarm=0  # casuale tra tutte le 84
+  suona --test --theme=ERROR --vocal
+  suona --test --theme=WARNING
+  suona --test --alarm=12
+  suona --demo
+  suona --demo --theme=ERROR --message="Suonerie di errore"
+
+Richiede systemd utente e una sessione audio Ubuntu (PulseAudio/PipeWire).
+Non richiede sudo. Log: journalctl --user -u suona.service
+Il servizio sopravvive alla chiusura di Codex, non al logout desktop o al riavvio.
+
+Storico: il popup mostra 2 messaggi, espandibili a 10, 20…100. Restano locali
+in ~/.local/state/suona o $XDG_STATE_HOME/suona, uno per avvio effettivo.

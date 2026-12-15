@@ -1,4 +1,6 @@
 """History retention, concurrent writers, private storage and CLI validation."""
+import os
+os.environ['SUONA_LANG']='it'
 from concurrent.futures import ProcessPoolExecutor
 import json
 import os

@@ -1,4 +1,6 @@
 """Catalog and indexed-theme regression checks; no demo show is launched."""
+import os
+os.environ['SUONA_LANG']='it'
 import hashlib,json,subprocess,time
 from pathlib import Path
 from alarms import load_library,selection_ids,choose_alarm

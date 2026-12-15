@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Theme/audio integration checks. No audible --demo is launched by this suite."""
+import os
+os.environ['SUONA_LANG']='it'
 from array import array
 import hashlib
 import json

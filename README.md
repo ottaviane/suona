@@ -1,6 +1,8 @@
 # Suona
 
-Versione **0.2.0** · [Changelog](CHANGELOG.md)
+**Italiano** · [English](README.en.md) · [Français](README.fr.md)
+
+Versione **0.3.0** · [Changelog](CHANGELOG.md)
 
 Promemoria acustici e vocali per il desktop Ubuntu. Una piccola utility Bash e
 Python che avvia un servizio **systemd utente**, restituisce subito il controllo
@@ -11,7 +13,7 @@ avviata termina.
 - Conteggio finito, intervallo configurabile e pausa temporanea.
 - Notifica desktop con azioni di arresto e pausa; finestra con messaggio completo,
   riproduzioni residue e tempo stimato alla conclusione.
-- Parlato italiano locale con Piper: sette voci con profili distinti.
+- Parlato locale con Piper: sette voci italiane, una inglese e una francese.
 - Istanza unica e arresto circoscritto al servizio dell'utility.
 
 ## Requisiti
@@ -90,6 +92,29 @@ suona --test --theme=SUCCESS.1    # singola prova sonora, in primo piano
 suona --demo --theme=ERROR       # tutte le melodie ERROR, in background
 ```
 
+### Lingue
+
+Interfaccia, help, catalogo, errori, popup e pulsanti sono disponibili in italiano,
+inglese e francese. Aggiungere `--lang=it`, `--lang=en` o `--lang=fr` a qualsiasi
+comando (anche `--lang fr`). Senza opzione: `SUONA_LANG`, poi `LC_ALL`,
+`LC_MESSAGES`, `LANG`; per le altre lingue si usa l’italiano.
+
+```bash
+suona --lang=en --help
+suona --lang=fr --catalog
+suona --lang=fr --start --count=1 --theme=SUCCESS --vocal
+```
+
+Il servizio conserva la lingua scelta all’avvio, indipendentemente dal terminale.
+Le voci predefinite sono PAOLA per italiano, LESSAC per inglese americano, SIWIS
+per francese. `--voce` prevale sulla voce predefinita della lingua. Le frasi
+vocali seguono la lingua della voce scelta. I messaggi personalizzati e lo
+storico non vengono tradotti automaticamente. I sette profili italiani approvati
+sono invariati; Lessac e Siwis usano i parametri originali dei rispettivi modelli.
+I nomi delle opzioni, dei temi e delle voci restano identici nelle tre lingue.
+Per usare gli script di preparazione/installazione in un’altra lingua:
+`SUONA_LANG=fr ./setup.sh` e `SUONA_LANG=fr ./install.sh`.
+
 ### Parlato
 
 ```bash
@@ -100,7 +125,7 @@ suona --start --count=1 --theme=QUESTION --voce=SERENA \
 - `--vocal`: aggiunge una frase del tema dopo la melodia.
 - `--speak-message`: pronuncia il messaggio personalizzato; richiede `--message`.
 - Usati insieme: melodia, frase del tema e poi messaggio.
-- `--voce=NOME`: PAOLA (predefinita), SERENA, UGO, MIRO, GIORGIO, DII, RICCARDO.
+- `--voce=NOME`: PAOLA (predefinita), SERENA, UGO, MIRO, GIORGIO, DII, RICCARDO, LESSAC (en), SIWIS (fr).
   I nomi non distinguono maiuscole e minuscole.
 
 Il messaggio viene sintetizzato una volta per avvio e riutilizzato. I profili in
@@ -156,6 +181,7 @@ precedenti non vengono ricostruiti.
 ```bash
 bash -n suona install.sh setup.sh
 python3 -B test_voice_profiles.py  # silenzioso, senza desktop o modelli
+python3 -B test_i18n.py            # lingue, cataloghi, help e voci predefinite
 python3 -B test_history.py         # silenzioso, usa solo uno storico temporaneo
 python3 -B test_distribution.py   # silenzioso, checkout e catalogo sorgente
 ```

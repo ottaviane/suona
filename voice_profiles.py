@@ -1,6 +1,7 @@
 """Validated per-voice synthesis profiles, shared by fixed and free speech."""
 import json,math
 from pathlib import Path
+from i18n import tr
 from voice_catalog import normalize_voice
 
 RANGES={'length_scale':(.5,2.0),'noise_scale':(0,1),'noise_w_scale':(0,1),
@@ -18,9 +19,9 @@ def get_profile(name):
         if key=='postprocess':
             validate_postprocess(value)
         elif key=='normalize_audio':
-            if not isinstance(value,bool):raise ValueError('normalize_audio deve essere booleano')
+            if not isinstance(value,bool):raise ValueError(tr('normalize_audio deve essere booleano'))
         elif key not in RANGES or isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not RANGES[key][0]<=value<=RANGES[key][1]:
-            raise ValueError(f'Parametro vocale non valido: {key}')
+            raise ValueError(tr('Parametro vocale non valido: {_0}', _0=key))
     return profile
 
 # Postprocessing is deliberately constrained to numeric controls, never shell text.
@@ -29,12 +30,12 @@ POST_RANGES={'highpass_hz':(20,150),'low_mid_hz':(100,500),'low_mid_gain_db':(-6
  'presence_hz':(1500,4500),'presence_gain_db':(-3,3),'presence_q':(.3,3)}
 
 def validate_postprocess(profile):
- if not isinstance(profile,dict):raise ValueError('postprocess deve essere un oggetto')
+ if not isinstance(profile,dict):raise ValueError(tr('postprocess deve essere un oggetto'))
  for key,value in profile.items():
   if key=='track_noise':
-   if not isinstance(value,bool):raise ValueError('track_noise deve essere booleano')
+   if not isinstance(value,bool):raise ValueError(tr('track_noise deve essere booleano'))
   elif key not in POST_RANGES or isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not POST_RANGES[key][0]<=value<=POST_RANGES[key][1]:
-   raise ValueError(f'Parametro timbrico non valido: {key}')
+   raise ValueError(tr('Parametro timbrico non valido: {_0}', _0=key))
 
 def synthesis_parameters(profile):
  return {key:value for key,value in profile.items() if key!='postprocess'}

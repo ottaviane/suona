@@ -1,3 +1,5 @@
+import os
+os.environ['SUONA_LANG']='it'
 import json,subprocess,time,tempfile,wave
 from pathlib import Path
 from alarms import load_library,with_vocal,vocal_duration

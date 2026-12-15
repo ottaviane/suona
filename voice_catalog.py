@@ -1,8 +1,20 @@
 """Registered Italian Piper voices; lightweight enough for help/catalog output."""
 from pathlib import Path
 
+from i18n import language, tr
+
 DEFAULT_VOICE = 'PAOLA'
+DEFAULT_VOICES = {
+    'LESSAC': {'gender':'femminile','quality':'medium','language':'en','file':'en_US-lessac-medium.onnx',
+               'source':'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium'},
+    'SIWIS': {'gender':'femminile','quality':'medium','language':'fr','file':'fr_FR-siwis-medium.onnx',
+              'source':'https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium'},'it':'PAOLA','en':'LESSAC','fr':'SIWIS'}
+def default_voice():return DEFAULT_VOICES[language()]
 VOICES = {
+    'LESSAC': {'gender':'femminile','quality':'medium','language':'en','file':'en_US-lessac-medium.onnx',
+               'source':'https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium'},
+    'SIWIS': {'gender':'femminile','quality':'medium','language':'fr','file':'fr_FR-siwis-medium.onnx',
+              'source':'https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium'},
     'PAOLA': {'gender':'femminile', 'quality':'medium', 'file':'it_IT-paola-medium.onnx',
               'source':'https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium'},
     'SERENA': {'gender':'femminile', 'quality':'high', 'file':'it_IT-serena-high.onnx',
@@ -22,7 +34,7 @@ VOICES = {
 def normalize_voice(name):
     name = name.upper()
     if name not in VOICES:
-        raise ValueError('voce non valida: usare ' + ', '.join(VOICES))
+        raise ValueError(tr('voce non valida: usare ') + ', '.join(VOICES))
     return name
 
 
@@ -33,15 +45,15 @@ def vocal_path(theme, voice=DEFAULT_VOICE):
 
 
 def print_voices():
-    print('\nVoci italiane disponibili (--voce=NOME):')
+    print('\n'+tr('Voci disponibili (--voce=NOME):'))
     for name, voice in VOICES.items():
-        default=' — predefinita' if name==DEFAULT_VOICE else ''
+        default=' — '+tr('predefinita') if name==default_voice() else ''
         from voice_profiles import get_profile
         profile=get_profile(name)
-        tuning=f" — durata sillabe ×{profile['length_scale']:.2f}, pausa {profile.get('sentence_silence',0):.2f}s" if profile else ' — impostazioni originali'
-        print(f'  {name:9} {voice["gender"]:10} Piper {voice["quality"]}{default}{tuning}')
-    print('  Profili per voce: ridurre il fattore durata accelera, aumentarlo rallenta.')
-    print('  La scelta non attiva il parlato: usare --vocal e/o --speak-message.\n')
+        tuning=tr(" — durata sillabe ×{scale:.2f}, pausa {pause:.2f}s",scale=profile["length_scale"],pause=profile.get("sentence_silence",0)) if profile else " — "+tr("impostazioni originali")
+        print(f'  {name:9} {tr(voice["gender"]):10} Piper {voice["quality"]}{default}{tuning} [{voice.get("language","it")}]')
+    print(tr('  Profili per voce: ridurre il fattore durata accelera, aumentarlo rallenta.'))
+    print(tr('  La scelta non attiva il parlato: usare --vocal e/o --speak-message.')+'\n')
 
 
 if __name__=='__main__':

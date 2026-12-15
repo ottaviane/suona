@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Real desktop integration checks for finite melodies; leaves service stopped."""
+import os
+os.environ['SUONA_LANG']='it'
 import json
 from pathlib import Path
 import subprocess

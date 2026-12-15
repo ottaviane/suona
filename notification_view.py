@@ -1,4 +1,5 @@
 """Full-text view inside the existing suona worker; no notifier process."""
+from i18n import tr
 import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk,Gdk,Pango
@@ -6,8 +7,8 @@ from gi.repository import Gtk,Gdk,Pango
 class NotificationView:
     def __init__(self,message,test_mode,action,auto_show=True):
         ready,_=Gtk.init_check()
-        if not ready:raise RuntimeError('sessione grafica non disponibile')
-        self.window=Gtk.Window(title='suona · TEST CODEX' if test_mode else 'suona · Messaggio completo')
+        if not ready:raise RuntimeError(tr('sessione grafica non disponibile'))
+        self.window=Gtk.Window(title='suona · TEST CODEX' if test_mode else tr('suona · Messaggio completo'))
         self.window.set_focus_on_map(False)
         display=Gdk.Display.get_default()
         monitor=display.get_primary_monitor() or display.get_monitor(0)
@@ -19,7 +20,7 @@ class NotificationView:
         self.window.connect('delete-event',self.hide)
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=14)
         box.set_border_width(20);self.window.add(box)
-        heading=Gtk.Label(label='TEST CODEX — COLLAUDO' if test_mode else 'suona — Messaggio completo')
+        heading=Gtk.Label(label=tr('TEST CODEX — COLLAUDO') if test_mode else tr('suona — Messaggio completo'))
         heading.set_xalign(0);box.pack_start(heading,False,False,0)
         scroller=Gtk.ScrolledWindow();scroller.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)
         self.message=Gtk.Label(label=message)
@@ -31,12 +32,12 @@ class NotificationView:
         scroller.add(self.message);box.pack_start(scroller,True,True,0)
         self.status=Gtk.Label();self.status.set_xalign(0);self.status.set_line_wrap(True)
         box.pack_start(self.status,False,False,0)
-        history=Gtk.Expander(label='Ultimi messaggi')
+        history=Gtk.Expander(label=tr('Ultimi messaggi'))
         history.set_expanded(True)
         history_box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=6)
         history.add(history_box)
         controls=Gtk.Box(spacing=10)
-        controls.pack_start(Gtk.Label(label='Messaggi da mostrare:'),False,False,0)
+        controls.pack_start(Gtk.Label(label=tr('Messaggi da mostrare:')),False,False,0)
         self.history_count=Gtk.ComboBoxText()
         for count in [2,*range(10,101,10)]:self.history_count.append(str(count),str(count))
         self.history_count.set_active_id('2')
@@ -55,7 +56,7 @@ class NotificationView:
         history.connect('notify::expanded',lambda *_:self.refresh_history())
         self.refresh_history()
         buttons=Gtk.Box(spacing=12)
-        for title,option in [('Ferma notifica acustica','--stop'),('Pausa 60 secondi','--snooze=60')]:
+        for title,option in [(tr('Ferma notifica acustica'),'--stop'),(tr('Pausa 60 secondi'),'--snooze=60')]:
             button=Gtk.Button(label=title)
             button.connect('clicked',lambda button,option=option:action(option))
             buttons.pack_start(button,False,False,0)
@@ -72,7 +73,7 @@ class NotificationView:
         try:
             from message_history import latest,format_messages
             text=format_messages(latest(int(self.history_count.get_active_id() or '2')))
-        except Exception as error:text=f'Storico non disponibile: {error}'
+        except Exception as error:text=tr('Storico non disponibile: {_0}', _0=error)
         self.history_text.get_buffer().set_text(text)
     def show(self):
         self.refresh_history()

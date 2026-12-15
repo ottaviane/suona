@@ -1,0 +1,99 @@
+Utilisation (ajouter --lang=it|en|fr à toute commande) :
+  suona --start [--interval=N] [--count=N] [--alarm=N] [--theme=THÈME]
+        [--message=TEXTE] [--vocal] [--voce=NOM] [--speak-message] [--test-mode]
+  suona --demo [--theme=THÈME] [--message=TEXTE] [--vocal] [--voce=NOM] [--speak-message]
+  suona --test [--alarm=N] [--theme=THÈME] [--vocal] [--voce=NOM]
+        [--speak-message --message=TEXTE]
+  suona --stop | --status | --catalog | --history[=N] | --snooze=N | --version | --help
+
+Commandes :
+  --start       Démarrer en arrière-plan indépendant et jouer immédiatement.
+                Rendre immédiatement la main. Intervalle par défaut : 20 secondes.
+  --stop        Arrêter uniquement suona (démo comprise) et fermer sa notification.
+  --status      Afficher l’état, le PID, l’intervalle et la durée de pause restante.
+  --test        Jouer une mélodie au premier plan et signaler les erreurs audio.
+  --demo        Jouer les 84 sonneries à la suite, en arrière-plan, puis arrêter
+                et fermer la notification après la dernière mélodie complète.
+                Écart : 0,6 seconde ; durée totale : environ 6 minutes.
+                --theme limite la séquence à ce thème, ou à THÈME.n.
+                Accepte --message, mais pas --count/--times, --alarm ou --interval.
+  --snooze=N    Suspendre les prochains signaux pendant N secondes (1..604800),
+                puis reprendre. Conserver la séquence et le nombre déjà terminé.
+                Une séquence déjà commencée peut se terminer pendant la pause.
+  --history[=N] Afficher les N derniers messages, les plus récents d’abord
+                (2 par défaut ; 1..100). Accepte aussi --history N, même à l’arrêt.
+                La fenêtre propose 2, 10, 20…100 messages complets avec défilement.
+  --catalog     Lister les mélodies par thème avec indices, identifiants, durées,
+                timbres et voix disponibles, leur langue et leurs profils.
+  --version     Afficher la version installée sans démarrer le service.
+  --help        Afficher cette aide.
+
+Options :
+  --lang=CODE   Langue de l’interface et de la voix par défaut : it, en ou fr.
+                Accepte aussi --lang CODE. Sinon, utiliser SUONA_LANG, puis
+                LC_ALL, LC_MESSAGES ou LANG. Une locale non prise en charge
+                utilise l’italien. Le service mémorise la langue à son démarrage.
+                Les options et les identifiants des thèmes ne sont pas traduits.
+  --theme=THÈME Choisir au hasard parmi les 12 mélodies du thème, sans répétition
+                consécutive. THÈME.n fixe la mélodie n (1..12). Par défaut : INFO.
+                Accepte aussi --theme THÈME. Insensible à la casse. Avec start/test/demo.
+                SUCCESS   cloches lumineuses, cadence majeure résolue
+                ERROR     bois grave, motifs descendants et accords mineurs
+                WARNING   anche pulsée, alternance et harmonie suspendue
+                ALARM     synthé brillant, pulsations rapides et tension
+                INFO      marimba doux, accords de septième majeure
+                QUESTION  flûte ascendante, fin ouverte
+                WAIT      pizzicato doux et ostinato régulier
+                Bibliothèque : 84 compositions de 4..10 notes mélodiques avec
+                accords et timbres distincts. Toutes les notes appartiennent
+                à Do majeur, y compris les accords mineurs et diminués associés.
+  --alarm=N     1..84 répète cet identifiant global avec son thème et son timbre.
+                0 choisit dans toute la bibliothèque sans répétition consécutive.
+                Accepte aussi --alarm N. Avec start/test. Prioritaire sur --theme,
+                même avec --alarm=0.
+  --count=N     Arrêter après N répétitions complètes (1..999999), avec --start.
+                Sans limite, répéter jusqu’à --stop.
+                Équivalents : --count N, --times=N, --times N.
+  --interval=N  Secondes entre les débuts des répétitions (1..86400), avec --start.
+                Les lectures ne se chevauchent jamais, même si elles durent plus longtemps.
+  --message=TEXTE Message de notification. Accepte aussi --message TEXTE.
+                Par défaut : utilitaire suona en cours d’exécution.
+                Avec start/demo, ou test si --speak-message est activé.
+                Le texte personnalisé n’est pas traduit.
+  --vocal       Prononcer une phrase du thème après chaque mélodie.
+                Avec start/test/demo ; le compteur attend aussi la fin de la voix.
+  --speak-message Lire --message après la mélodie ; nécessite un message non vide.
+                Avec --vocal, lire d’abord la phrase du thème, puis le texte personnalisé.
+                Synthèse locale une fois par démarrage, puis réutilisation.
+  --voce=NOM    Choisir la voix ; accepte aussi --voce NOM, insensible à la casse.
+                Par défaut : PAOLA (it), LESSAC (en), SIWIS (fr).
+                Une voix explicite remplace celle de la langue. Les phrases des
+                thèmes suivent la langue de la voix ; le texte personnalisé est
+                lu tel quel. Choisir une voix n’active pas à lui seul la parole.
+  --test-mode   Identifier les essais : fenêtre rouge, TEST CODEX et icône rouge.
+                GNOME contrôle lui-même la couleur et la troncature de sa bannière.
+
+Bureau et commandes répétées :
+  La notification indique le thème effectif, le numéro/nom de la mélodie,
+  les répétitions restantes et les secondes estimées avant fermeture, pause
+  et voix comprises. Une répétition illimitée n’a pas de fermeture automatique.
+  L’estimation utilise le thème choisi, ou toute la bibliothèque avec --alarm=0.
+  Les actions Arrêter la notification sonore, Pause de 60 secondes et Afficher
+  le message complet dépendent du bureau et de ses réglages. Ne pas déranger est respecté.
+  Un démarrage sur un service actif conserve ses réglages et sa pause.
+  Pour changer : --stop, puis --start. Seul suona est arrêté.
+  L’historique conserve localement au plus 100 messages, un par démarrage effectif ;
+  répétitions, pauses et démarrages redondants ne créent pas de doublons.
+
+Exemples :
+  suona --lang=fr --start --count=3 --theme=SUCCESS --message="Tâche terminée"
+  suona --lang=en --start --count=1 --theme=ERROR --vocal
+  suona --lang=fr --start --count=1 --theme=QUESTION --speak-message --message="Veuillez confirmer."
+  suona --lang=fr --history=20
+  suona --lang=fr --test --theme=WARNING
+  suona --lang=fr --demo --theme=ERROR
+
+Nécessite systemd utilisateur et une session audio Ubuntu (PulseAudio/PipeWire).
+Sans sudo à l’exécution. Journal : journalctl --user -u suona.service
+Continue après la fermeture du processus appelant, pas après déconnexion ou redémarrage.
+Aucun démarrage automatique au boot. Modèles téléchargés à la préparation ; voix hors ligne.

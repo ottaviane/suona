@@ -1,5 +1,16 @@
 # Changelog
 
+**Italiano** · [English](CHANGELOG.en.md) · [Français](CHANGELOG.fr.md)
+
+## 0.3.0 — 2026-12-15
+
+- Italiano, inglese e francese per help, CLI, errori, popup, pulsanti e catalogo.
+- `--lang=it|en|fr`, rilevamento dalla locale ed ereditarietà della lingua nel servizio.
+- Voci native LESSAC (inglese americano) e SIWIS (francese), con frasi tematiche
+  e lettura dei messaggi offline. Profili italiani approvati invariati.
+- README, changelog e note sulle dipendenze disponibili nelle tre lingue.
+- I testi personalizzati e lo storico conservano il contenuto originale.
+
 ## 0.2.0 — 2026-12-15
 
 - Storico locale persistente degli ultimi 100 avvisi, senza duplicati dovuti

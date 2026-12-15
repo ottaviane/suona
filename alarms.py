@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 import json
 import math
 from pathlib import Path
+from i18n import tr, melody_name
 import random
 import shutil
 import subprocess
@@ -35,14 +36,14 @@ def load_library(directory=DATA):
         number = item['id']
         path = directory / item['file']
         if not isinstance(number, int) or number in library or path.parent != directory:
-            raise ValueError('catalogo suonerie non valido')
+            raise ValueError(tr('catalogo suonerie non valido'))
         with wave.open(str(path)) as sound:
             duration = sound.getnframes() / sound.getframerate()
         if item['theme'] != ALARM_THEMES[number]:
-            raise ValueError('tema della suoneria non valido')
-        library[number] = Alarm(number, item['name'], path, duration, item['theme'], item['timbre'])
+            raise ValueError(tr('tema della suoneria non valido'))
+        library[number] = Alarm(number, melody_name(item['name']), path, duration, item['theme'], tr(item['timbre']))
     if set(library) != set(ALARM_THEMES):
-        raise ValueError('il catalogo deve contenere le suonerie del catalogo completo')
+        raise ValueError(tr('il catalogo deve contenere le suonerie del catalogo completo'))
     return library
 
 
@@ -55,7 +56,7 @@ def selection_ids(library, number=None, theme=DEFAULT_THEME):
     candidates = [key for key, alarm in sorted(library.items()) if alarm.theme == theme]
     if index:
         if not index.isdigit() or not 1 <= int(index) <= len(candidates):
-            raise ValueError('indice del tema: 1..12')
+            raise ValueError(tr('indice del tema: 1..12'))
         return [candidates[int(index) - 1]]
     return candidates
 
@@ -102,7 +103,7 @@ def with_vocal(alarm, destination, speech_path=None, include_theme=True, voice=D
 
 def test_alarm(number=None, theme=DEFAULT_THEME, vocal=False, speak_message=False, message=None, voice=DEFAULT_VOICE):
     alarm = choose_alarm(load_library(), number, theme=theme)
-    print(f'Tema {alarm.theme} · Suoneria {alarm.id}/84 · {alarm.name} · {alarm.timbre}', flush=True)
+    print(tr('Tema {_0} · Suoneria {_1}/84 · {_2} · {_3}', _0=alarm.theme, _1=alarm.id, _2=alarm.name, _3=alarm.timbre), flush=True)
     if vocal or speak_message:
         with tempfile.TemporaryDirectory(prefix='suona-vocal-') as temporary:
             speech_path = None
@@ -119,7 +120,7 @@ def play_once(alarm):
         if player := shutil.which(name):
             if subprocess.run(play_command(player, alarm)).returncode == 0:
                 return 0
-    print('suona: riproduzione audio fallita', flush=True)
+    print(tr('suona: riproduzione audio fallita'), flush=True)
     return 1
 
 
@@ -141,7 +142,7 @@ if __name__ == '__main__':
         print_voices()
         library = load_library()
         for theme in THEMES:
-            print(f'\n{theme} — {PROFILES[theme]["timbre"]}')
+            print(f'\n{theme} — {tr(PROFILES[theme]["timbre"])}')
             for index, number in enumerate(selection_ids(library, theme=theme), 1):
                 alarm = library[number]
                 print(f'  {theme}.{index:<2}  --alarm={number:<2}  {alarm.name}  ({alarm.duration:.2f} s)')

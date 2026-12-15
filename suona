@@ -9,7 +9,14 @@ UNIT_FILE="$HOME/.config/systemd/user/$UNIT"
 CONFIG="$HOME/.config/suona"
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 STATE="$RUNTIME/suona"
-fail() { printf 'suona: %s\n' "$*" >&2; exit 1; }
+I18N="$(dirname -- "${BASH_SOURCE[0]}")/i18n.py"
+[[ -f $I18N ]] || I18N="$HOME/.local/lib/suona/i18n.py"
+translate() { /usr/bin/python3 "$I18N" "$1"; }
+say() { local fmt; fmt=$(translate "$1"); shift; printf -- "$fmt" "$@"; }
+fail() { local fmt; fmt=$(translate "$1"); shift; printf 'suona: ' >&2; printf -- "$fmt\n" "$@" >&2; exit 1; }
+export SUONA_LANG=$(/usr/bin/python3 "$I18N" --language)
+LOCALE_DIR="$(dirname -- "$I18N")/locales"
+[[ -d $LOCALE_DIR ]] || LOCALE_DIR="$HOME/.local/share/suona/locales"
 number() { [[ $1 =~ ^[1-9][0-9]{0,5}$ ]] && (( 10#$1 <= $2 )); }
 now() { local uptime rest; read -r uptime rest < /proc/uptime; NOW=$((10#${uptime%.*} * 100 + 10#${uptime#*.})); }
 owned_unit() {
@@ -17,12 +24,13 @@ owned_unit() {
     fragment=$(systemctl --user show "$UNIT" -p FragmentPath --value)
     executable=$(systemctl --user show "$UNIT" -p ExecStart --value)
     [[ $fragment == "$UNIT_FILE" && $executable == *"path=$SELF ; argv[]=$SELF --_worker ;"* ]] ||
-        fail "unità systemd estranea o installazione non valida: $UNIT"
+        fail 'unità systemd estranea o installazione non valida: %s' "$UNIT"
 }
 worker() {
     [[ -n ${INVOCATION_ID:-} && -d $STATE && -O $STATE ]] || fail 'worker riservato al servizio systemd'
     exec 9>"$STATE/worker.lock"
     flock -n 9 || fail 'worker già attivo'
+    if [[ -f $CONFIG/language ]]; then read -r SUONA_LANG < "$CONFIG/language"; export SUONA_LANG; fi
     local interval count=0
     read -r interval < "$CONFIG/interval"
     number "$interval" 86400 || fail 'intervallo non valido'
@@ -32,11 +40,19 @@ worker() {
 }
 if [[ ${1:-} == --_worker && $# == 1 ]]; then worker; exit; fi
 command='' interval=20 explicit_interval=0 count=0 explicit_count=0 snooze=0 explicit_message=0 message='utility suona in esecuzione' alarm=0 explicit_alarm=0 theme=INFO explicit_theme=0 vocal=0 speak_message=0 test_mode=0 voice=PAOLA explicit_voice=0
-history_count=2
+history_count=2 explicit_language=0
 while (( $# )); do
     arg=$1
     shift
     case $arg in
+        --lang|--lang=*)
+            (( explicit_language == 0 )) || fail 'lingua duplicata'
+            if [[ $arg == *=* ]]; then SUONA_LANG=${arg#*=}; else
+                (( $# )) || fail '--lang richiede un valore'
+                SUONA_LANG=$1; shift
+            fi
+            case $SUONA_LANG in it|en|fr) ;; *) fail 'lingua non valida: usare it, en o fr' ;; esac
+            export SUONA_LANG; explicit_language=1 ;;
         --history|--history=*)
             [[ -z $command ]] || fail 'specificare un solo comando'
             command=--history
@@ -84,7 +100,7 @@ while (( $# )); do
             if [[ $arg == *=* ]]; then
                 count=${arg#*=}
             else
-                (( $# )) || fail "$arg richiede un valore"
+                (( $# )) || fail '%s richiede un valore' "$arg"
                 count=$1
                 shift
             fi
@@ -102,10 +118,14 @@ while (( $# )); do
             explicit_message=1 ;;
         --snooze=*) [[ -z $command ]] || fail 'specificare un solo comando'
             command=--snooze; snooze=${arg#*=} ;;
-        *) fail "argomento non riconosciuto: $arg (vedere --help)" ;;
+        *) fail 'argomento non riconosciuto: %s (vedere --help)' "$arg" ;;
     esac
 done
 [[ -n $command ]] || command=--help
+if (( explicit_message == 0 )); then message=$(translate 'utility suona in esecuzione'); fi
+if (( explicit_voice == 0 )); then
+    case $SUONA_LANG in en) voice=LESSAC ;; fr) voice=SIWIS ;; esac
+fi
 number "$interval" 86400 || fail 'intervallo: intero da 1 a 86400 secondi'
 (( explicit_interval == 0 )) || [[ $command == --start ]] || fail '--interval richiede --start'
 [[ $alarm == 0 ]] || number "$alarm" 84 || fail 'suoneria: intero da 0 a 84'
@@ -128,7 +148,7 @@ if (( speak_message )); then
     [[ $message =~ [^[:space:]] ]] || fail 'messaggio vocale vuoto'
 fi
 (( test_mode == 0 )) || [[ $command == --start || $command == --demo || $command == --test ]] || fail '--test-mode richiede start/test/demo'
-case $voice in PAOLA|SERENA|UGO|MIRO|GIORGIO|DII|RICCARDO) ;; *) fail 'voce non valida: usare PAOLA, SERENA, UGO, MIRO, GIORGIO, DII o RICCARDO' ;; esac
+case $voice in PAOLA|SERENA|UGO|MIRO|GIORGIO|DII|RICCARDO|LESSAC|SIWIS) ;; *) fail 'voce non valida: usare PAOLA, SERENA, UGO, MIRO, GIORGIO, DII, RICCARDO, LESSAC o SIWIS' ;; esac
 (( explicit_voice == 0 )) || [[ $command == --start || $command == --test || $command == --demo ]] || fail '--voce richiede start/test/demo'
 if [[ $command == --history ]]; then
     history_module="$(dirname -- "${BASH_SOURCE[0]}")/message_history.py"
@@ -145,101 +165,8 @@ if [[ $command == --version ]]; then
     exit 0
 fi
 if [[ $command == --help ]]; then
-    cat <<'HELP'
-Uso:
-  suona --start [--interval=N] [--count=N] [--alarm=N] [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
-  suona --demo [--theme=TEMA] [--message=TESTO] [--vocal] [--voce=NOME] [--speak-message]
-  suona --test [--alarm=N] [--theme=TEMA] [--vocal] [--speak-message --message=TESTO]
-  suona --stop | --status | --catalog | --history[=N] | --snooze=N | --version | --help
-
-Comandi:
-  --start       Avvia in background e suona subito. Restituisce immediatamente
-                il controllo. Intervallo predefinito: 20 secondi.
-  --stop        Arresta solo suona (anche la demo) e chiude la sua notifica.
-  --status      Mostra stato, PID, intervallo e secondi di snooze residui.
-  --test        Riproduce una sola melodia; segnala eventuali errori audio.
-  --demo        Esegue le 84 suonerie in ordine, in background, poi si arresta
-                e chiude la notifica dopo l'ultima melodia completa.
-                Pausa tra melodie: 0,6 s; durata totale: circa 6 minuti.
-                Con --theme mostra solo quel tema. Accetta --message, ma non
-                --count/--times, --alarm o --interval.
-  --snooze=N    Sospende per N secondi (1..604800); poi riprende automaticamente.
-                Conserva la sequenza demo e il conteggio già completato.
-  --speak-message Pronuncia --message dopo la melodia, con la voce neurale italiana.
-                Richiede --message; con --vocal aggiunge anche la frase del tema.
-                Sintesi locale una volta per avvio; count/ETA includono il parlato.
-  --voce=NOME   Seleziona la voce italiana per --vocal e --speak-message.
-                Predefinita PAOLA; anche --voce NOME, senza distinzione di caso.
-                Da sola non attiva il parlato. Elenco e tarature in fondo e
-                in --catalog. Profili per voce condivisi da frasi e messaggi.
-  --vocal       Dopo ogni melodia pronuncia una frase italiana del tema effettivo.
-                Il conteggio attende anche la voce; disponibile con start/test/demo.
-  --test-mode   Identifica i collaudi: finestra rossa e banner con icona TEST rossa.
-                Il messaggio completo appare in una finestra a capo/scorribile;
-                GNOME controlla sfondo e troncamento del proprio banner.
-  --catalog     Mostra tutte le melodie, raggruppate per tema, con indice e ID.
-  --history[=N] Mostra gli ultimi N messaggi (default 2; massimo 100), più recenti
-                per primi. Anche --history N. Disponibile a servizio spento.
-  --version     Mostra la versione installata senza avviare il servizio.
-  --help        Mostra questa guida.
-
-Opzioni:
-  --alarm=N     1..84: ripete la suoneria numero N, con il suo tema e timbro.
-                0: nuova scelta casuale a ogni segnale, evitando due suonerie
-                consecutive uguali. Anche --alarm N. Con --start e --test.
-                Se presente prevale sempre su --theme, anche con --alarm=0.
-  --theme=TEMA  Senza --alarm sceglie, a ogni segnale, un motivo del tema,
-                senza ripetizioni consecutive. Predefinito: INFO.
-                TEMA sceglie casualmente fra 12 melodie; TEMA.n sceglie la n.
-                Esempio: --theme=ERROR.3 (n da 1 a 12).
-                Anche --theme TEMA; nomi senza distinzione maiuscole/minuscole.
-                Con --start, --test e --demo. Temi disponibili:
-                SUCCESS   campane luminose, cadenza maggiore risolta
-                ERROR     legno grave, motivi discendenti e accordi minori
-                WARNING   ancia pulsata, alternanza e armonia sospesa
-                ALARM     synth brillante, pulsazioni rapide e tensione
-                INFO      marimba morbida, accordi maggiori di settima
-                QUESTION  flauto ascendente, finale aperto
-                WAIT      pizzicato soffice e ostinato regolare
-                Libreria: 84 composizioni con 4..10 note melodiche, accordi
-                di accompagnamento e timbri distinti. Tutte le note appartengono
-                alla scala di Do maggiore (anche accordi minori e diminuiti).
-  --count=N     Arresto dopo N melodie complete (1..999999), solo con --start.
-                Senza limite esplicito, ripete fino a --stop.
-                Sono equivalenti --count N, --times=N e --times N.
-  --interval=N  Intervallo tra gli inizi delle melodie (1..86400 secondi),
-                solo con --start. Le melodie non si sovrappongono.
-  --message=TESTO Titolo della notifica; accetta anche --message TESTO.
-                Predefinito: utility suona in esecuzione
-                Utilizzabile con --start e --demo.
-
-Popup e comandi ripetuti:
-  La notifica mostra il tema effettivo, numero/nome della suoneria, riproduzioni e
-  secondi stimati alla chiusura, aggiornati anche durante snooze e demo.
-  La melodia in corso resta nel conteggio finché non termina completamente.
-  La stima usa le durate del tema; con --alarm=0 considera tutte le suonerie.
-  La scelta manuale mostra sempre il tema della suoneria effettivamente ascoltata.
-  Ferma notifica acustica e Pausa 60 secondi sono disponibili sui desktop
-  che supportano le azioni; visibilità soggetta alle impostazioni desktop.
-  Start e demo su un servizio già attivo conservano tutte le impostazioni,
-  senza riavviarlo né azzerare il conteggio. Per cambiare: --stop, poi avvio.
-
-Esempi (fermare prima un eventuale servizio attivo con suona --stop):
-  suona --start --count=2 --theme=SUCCESS --message="Attività completata"
-  suona --start --count=2 --theme=ERROR
-  suona --start --count=2 --alarm=7 --theme=ERROR  # prevale la suoneria 7
-  suona --start --count=2 --alarm=0  # casuale tra tutte le 84
-  suona --test --theme=ERROR --vocal
-  suona --test --theme=WARNING
-  suona --test --alarm=12
-  suona --demo
-  suona --demo --theme=ERROR --message="Suonerie di errore"
-
-Richiede systemd utente e una sessione audio Ubuntu (PulseAudio/PipeWire).
-Non richiede sudo. Log: journalctl --user -u suona.service
-Il servizio sopravvive alla chiusura di Codex, non al logout desktop o al riavvio.
-HELP
-    if [[ -f $HOME/.local/lib/suona/voice_catalog.py ]]; then /usr/bin/python3 "$HOME/.local/lib/suona/voice_catalog.py"; fi
+    cat "$LOCALE_DIR/$SUONA_LANG/help.txt"
+    /usr/bin/python3 "$(dirname -- "$I18N")/voice_catalog.py"
     exit 0
 fi
 if [[ $command == --catalog ]]; then
@@ -261,7 +188,7 @@ owned_unit
 case $command in
     --start|--demo)
         if systemctl --user is-active --quiet "$UNIT"; then
-            printf 'suona già attivo; configurazione invariata.\n'; exit 0
+            say 'suona già attivo; configurazione invariata.\n'; exit 0
         fi
         mkdir -p "$CONFIG"
         selection=theme
@@ -289,23 +216,23 @@ case $command in
         tmp=$(mktemp "$CONFIG/.mode.XXXXXX")
         printf '%s\n' "$mode" > "$tmp"
         mv -f -- "$tmp" "$CONFIG/mode"
-        for key in theme selection theme-explicit vocal speak-message test-mode voice; do
-            case $key in voice) value=$voice ;; test-mode) value=$test_mode ;; speak-message) value=$speak_message ;; vocal) value=$vocal ;; theme) value=$theme ;; selection) value=$selection ;; theme-explicit) value=$explicit_theme ;; esac
+        for key in theme selection theme-explicit vocal speak-message test-mode voice language; do
+            case $key in language) value=$SUONA_LANG ;; voice) value=$voice ;; test-mode) value=$test_mode ;; speak-message) value=$speak_message ;; vocal) value=$vocal ;; theme) value=$theme ;; selection) value=$selection ;; theme-explicit) value=$explicit_theme ;; esac
             tmp=$(mktemp "$CONFIG/.$key.XXXXXX")
             printf '%s\n' "$value" > "$tmp"
             mv -f -- "$tmp" "$CONFIG/$key"
         done
         systemctl --user start "$UNIT"
         if [[ $mode == demo ]]; then
-            printf 'suona demo avviato: %s suonerie in sequenza.\n' "$count"
+            say 'suona demo avviato: %s suonerie in sequenza.\n' "$count"
         elif [[ $selection == theme ]]; then
-            printf 'suona avviato (intervallo %s s; tema %s).\n' "$interval" "$theme"
+            say 'suona avviato (intervallo %s s; tema %s).\n' "$interval" "$theme"
         else
-            printf 'suona avviato (intervallo %s s; suoneria %s).\n' "$interval" "$alarm"
+            say 'suona avviato (intervallo %s s; suoneria %s).\n' "$interval" "$alarm"
         fi ;;
     --stop)
         systemctl --user stop "$UNIT"
-        printf 'suona arrestato.\n' ;;
+        say 'suona arrestato.\n' ;;
     --snooze)
         number "$snooze" 604800 || fail 'snooze: intero da 1 a 604800 secondi'
         systemctl --user is-active --quiet "$UNIT" || fail 'suona non è attivo'
@@ -314,10 +241,10 @@ case $command in
         trap 'rm -f -- "$tmp"' EXIT
         printf '%s\n' "$((NOW + snooze * 100))" > "$tmp"
         mv -f -- "$tmp" "$STATE/snooze"
-        printf 'suona sospeso per %s s.\n' "$snooze" ;;
+        say 'suona sospeso per %s s.\n' "$snooze" ;;
     --status)
         if ! systemctl --user is-active --quiet "$UNIT"; then
-            printf 'suona inattivo.\n'; exit 3
+            say 'suona inattivo.\n'; exit 3
         fi
         pid=$(systemctl --user show "$UNIT" -p MainPID --value)
         read -r interval < "$CONFIG/interval"
@@ -326,5 +253,5 @@ case $command in
             read -r until < "$STATE/snooze" || until=0
             if [[ $until =~ ^[0-9]{1,12}$ ]]; then now; (( until <= NOW )) || remaining=$(((until - NOW + 99) / 100)); fi
         fi
-        printf 'suona attivo; PID=%s; intervallo=%s s; snooze residuo=%s s.\n' "$pid" "$interval" "$remaining" ;;
+        say 'suona attivo; PID=%s; intervallo=%s s; snooze residuo=%s s.\n' "$pid" "$interval" "$remaining" ;;
 esac
